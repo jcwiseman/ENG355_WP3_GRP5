@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Menagerie Documentation</title>
+<style>
+  :root {
+    --bg: #fbfaf7;
+    --panel: #ffffff;
+    --ink: #22252b;
+    --muted: #6b7079;
+    --line: #e6e3da;
+    --accent: #2f7d5b;
+    --accent-soft: #e5f2ec;
+    --note: #fff6dc;
+    --note-line: #e8c55a;
+    --code-bg: #1e2229;
+    --code-ink: #e6e9ef;
+    --code-prompt: #7fd1a6;
+    --inline-bg: #eef0ec;
+    --sidebar-w: 280px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #15181d;
+      --panel: #1b1f26;
+      --ink: #e7e9ee;
+      --muted: #98a0ac;
+      --line: #2b313a;
+      --accent: #5fc79a;
+      --accent-soft: #1d2d27;
+      --note: #2d2813;
+      --note-line: #a58a2c;
+      --code-bg: #0f1216;
+      --inline-bg: #262c35;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: 1.5rem; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 17px/1.7 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  .layout { display: flex; min-height: 100vh; }
+
+  /* Sidebar */
+  nav.sidebar {
+    position: sticky; top: 0; align-self: flex-start;
+    width: var(--sidebar-w); height: 100vh; overflow-y: auto;
+    padding: 2rem 1.25rem 2rem 1.75rem;
+    border-right: 1px solid var(--line);
+    background: var(--panel);
+    flex-shrink: 0;
+  }
+  .brand { font-weight: 800; font-size: 1.25rem; letter-spacing: -.01em; margin-bottom: 1.5rem; display: flex; align-items: center; gap: .5rem; }
+  .brand .logo {
+    width: 30px; height: 30px; border-radius: 8px; background: var(--accent); color: #fff;
+    display: grid; place-items: center; font-size: 1rem;
+  }
+  nav.sidebar ul { list-style: none; margin: 0; padding: 0; }
+  nav.sidebar li { margin: 0; }
+  nav.sidebar a {
+    display: block; padding: .28rem .6rem; border-radius: 6px;
+    color: var(--muted); text-decoration: none; font-size: .92rem; line-height: 1.4;
+  }
+  nav.sidebar a:hover { background: var(--accent-soft); color: var(--accent); }
+  nav.sidebar .group {
+    margin: 1.2rem 0 .3rem .6rem; font-size: .72rem; text-transform: uppercase;
+    letter-spacing: .09em; font-weight: 700; color: var(--ink);
+  }
+  nav.sidebar ul ul { margin-left: .6rem; border-left: 1px solid var(--line); padding-left: .4rem; }
+
+  /* Main */
+  main { flex: 1; min-width: 0; padding: 3rem 2rem 5rem; }
+  .content { max-width: 780px; margin: 0 auto; }
+
+  header.hero {
+    padding: 2.2rem 2rem; margin-bottom: 3rem; border-radius: 16px;
+    background: linear-gradient(135deg, #2f7d5b 0%, #1f5a8a 100%);
+    color: #fff;
+  }
+  header.hero .eyebrow { text-transform: uppercase; letter-spacing: .12em; font-size: .75rem; opacity: .85; font-weight: 700; }
+  header.hero h1 { margin: .4rem 0 1.2rem; font-size: 2.6rem; line-height: 1.1; letter-spacing: -.02em; border: 0; padding: 0; color: #fff; }
+  header.hero .meta { font-size: .95rem; line-height: 1.6; opacity: .95; }
+  header.hero .meta div + div { margin-top: .1rem; }
+  header.hero .authors { font-weight: 600; margin-bottom: .5rem; }
+
+  h1, h2, h3, h4 { line-height: 1.25; letter-spacing: -.01em; }
+  h2.section {
+    font-size: 2rem; margin: 4rem 0 1rem; padding-bottom: .5rem;
+    border-bottom: 2px solid var(--accent);
+  }
+  h3 { font-size: 1.45rem; margin: 3rem 0 .6rem; }
+  h4 { font-size: 1.15rem; margin: 2.2rem 0 .4rem; color: var(--accent); }
+  p { margin: .9rem 0; }
+  a { color: var(--accent); }
+
+  code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+    font-size: .88em; background: var(--inline-bg); padding: .12em .4em; border-radius: 5px;
+  }
+  pre {
+    margin: 1.1rem 0; padding: 1rem 1.2rem; background: var(--code-bg); color: var(--code-ink);
+    border-radius: 10px; overflow-x: auto; line-height: 1.55; position: relative;
+    box-shadow: 0 1px 2px rgba(0,0,0,.08);
+  }
+  pre code { background: none; padding: 0; color: inherit; font-size: .88rem; white-space: pre; }
+  pre .p { color: var(--code-prompt); user-select: none; }
+  pre .c { color: #8b93a1; }
+  pre[data-lang]::before {
+    content: attr(data-lang); position: absolute; top: .45rem; right: .75rem;
+    font: 600 .65rem/1 -apple-system, sans-serif; text-transform: uppercase; letter-spacing: .1em; color: #8b93a1;
+  }
+
+  .note {
+    background: var(--note); border-left: 4px solid var(--note-line);
+    padding: .75rem 1rem; border-radius: 0 8px 8px 0; margin: 1.2rem 0;
+  }
+  .note strong:first-child { margin-right: .25rem; }
+
+  .feature-list { list-style: none; padding: 0; margin: 1.5rem 0; display: grid; gap: .9rem; }
+  .feature-list li {
+    background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 1rem 1.2rem;
+  }
+  .feature-list li > strong { display: block; color: var(--accent); margin-bottom: .15rem; }
+  .feature-list li p { margin: .5rem 0 0; }
+  .feature-list li pre { margin-bottom: 0; }
+
+  table {
+    width: 100%; border-collapse: separate; border-spacing: 0; margin: 1.3rem 0;
+    background: var(--panel); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; font-size: .95rem;
+  }
+  th, td { padding: .6rem .9rem; text-align: left; vertical-align: top; }
+  th { background: var(--accent-soft); color: var(--accent); font-size: .78rem; text-transform: uppercase; letter-spacing: .06em; }
+  tr + tr td { border-top: 1px solid var(--line); }
+  tbody tr:hover td { background: var(--accent-soft); }
+
+  ol.next { padding-left: 1.2rem; }
+  ol.next li, ul.next li { margin: .5rem 0; }
+
+  .step {
+    display: flex; gap: .8rem; align-items: center; margin: 3rem 0 .6rem;
+  }
+  .step .num {
+    flex: 0 0 auto; width: 2.2rem; height: 2.2rem; border-radius: 50%; background: var(--accent); color: #fff;
+    display: grid; place-items: center; font-weight: 700; font-size: 1rem;
+  }
+  .step h3 { margin: 0; }
+
+  .summary {
+    background: var(--accent-soft); border: 1px solid var(--line); border-radius: 12px; padding: .5rem 1.4rem 1rem; margin-top: 2.5rem;
+  }
+  .summary h3 { margin-top: 1.2rem; }
+
+  footer { margin-top: 5rem; padding-top: 1.5rem; border-top: 1px solid var(--line); color: var(--muted); font-size: .85rem; }
+
+  @media (max-width: 900px) {
+    .layout { display: block; }
+    nav.sidebar { position: static; width: auto; height: auto; border-right: 0; border-bottom: 1px solid var(--line); padding: 1.2rem 1.25rem; }
+    main { padding: 1.5rem 1rem 4rem; }
+    header.hero h1 { font-size: 2rem; }
+  }
+  @media print {
+    nav.sidebar { display: none; }
+    body { background: #fff; color: #000; }
+    pre { white-space: pre-wrap; }
+  }
+</style>
+</head>
+<body>
+<div class="layout">
+
+<nav class="sidebar" aria-label="Table of contents">
+  <div class="brand"><span class="logo">M</span> Menagerie</div>
+  <ul>
+    <li><a href="#why-use-menagerie">Why use Menagerie?</a></li>
+  </ul>
+  <div class="group"><a href="#menagerie-getting-started" style="padding:0;color:inherit;display:inline">Getting Started</a></div>
+  <ul>
+    <li><a href="#installation">Installation</a></li>
+    <li><a href="#importing-menagerie">Importing Menagerie</a></li>
+    <li><a href="#quickstart">Quickstart</a></li>
+    <li><a href="#what-kind-of-data-does-menagerie-handle">What kind of data does Menagerie handle?</a>
+      <ul>
+        <li><a href="#breeding-animals-with">Breeding with <code>+</code></a></li>
+        <li><a href="#subtracting-animals-with--">Subtracting with <code>-</code></a></li>
+        <li><a href="#dividing-animals-with">Dividing with <code>/</code></a></li>
+        <li><a href="#raising-animals-to-a-power-with">Powers with <code>**</code></a></li>
+      </ul>
+    </li>
+    <li><a href="#errors-and-exceptions">Errors and exceptions</a></li>
+    <li><a href="#quick-reference">Quick reference</a></li>
+    <li><a href="#where-to-go-next">Where to go next</a></li>
+  </ul>
+  <div class="group"><a href="#mini-tutorial-build-a-mythical-zoo" style="padding:0;color:inherit;display:inline">Mini tutorial</a></div>
+  <ul>
+    <li><a href="#step-1-stock-the-zoo">Step 1: Stock the zoo</a></li>
+    <li><a href="#step-2-breed-your-first-creatures">Step 2: Breed your first creatures</a></li>
+    <li><a href="#step-3-collect-the-zoo-in-a-list">Step 3: Collect the zoo in a list</a></li>
+    <li><a href="#step-4-handle-a-failed-cross">Step 4: Handle a failed cross</a></li>
+    <li><a href="#step-5-experiment-with-the-other-operators">Step 5: Experiment with the other operators</a></li>
+    <li><a href="#what-you-learned">What you learned</a></li>
+  </ul>
+</nav>
+
+<main>
+<div class="content">
+
+<header class="hero">
+  <div class="eyebrow">Documentation</div>
+  <h1>Menagerie</h1>
+  <div class="meta">
+    <div class="authors">Justin Wiseman, Kaitlin Sloan, Paul Blair</div>
+    <div>English 355, Dr. Hooman Saeli</div>
+    <div>Writing Project #3, Genre Production</div>
+    <div>November 28, 2026</div>
+  </div>
+</header>
+
+<!-- ============ WHY USE ============ -->
+<h2 class="section" id="why-use-menagerie">Why use Menagerie?</h2>
+
+<p>Imagine you want to know what you get when you cross a tiger with a lion. Without a library, you might write something like this:</p>
+
+<pre><code><span class="p">&gt;&gt;&gt; </span>hybrids = {frozenset(["tiger", "lion"]): "liger"}
+<span class="p">&gt;&gt;&gt; </span>hybrids[frozenset(["lion", "tiger"])]
+'liger'</code></pre>
+
+<p>This works, but you have to build the lookup table yourself, remember to use a <code>frozenset</code> so the order doesn't matter, and decide what happens when a pair is missing. With Menagerie, the same idea is one line, and it reads like math:</p>
+
+<pre><code><span class="p">&gt;&gt;&gt; </span>import menagerie as mg
+<span class="p">&gt;&gt;&gt; </span>mg.Animal("tiger") + mg.Animal("lion")
+Animal('liger')</code></pre>
+
+<p>Here are the main reasons to use it.</p>
+
+<ul class="feature-list">
+  <li><strong>It reads like arithmetic.</strong>
+    If you can write <code>2 + 3</code>, you can write <code>eagle + lion</code>. Menagerie uses Python's own operators (<code>+</code>, <code>-</code>, <code>/</code>, and <code>**</code>), so there is no new syntax to learn.
+  </li>
+  <li><strong>Operations chain together.</strong>
+    Every operator returns another <code>Animal</code>, so you can keep going. The result of one expression is the input to the next:
+<pre><code><span class="p">&gt;&gt;&gt; </span>griffin = mg.Animal("eagle") + mg.Animal("lion")
+<span class="p">&gt;&gt;&gt; </span>griffin + mg.Animal("horse")
+Animal('hippogriff')</code></pre>
+  </li>
+  <li><strong>Your animals are never changed.</strong>
+    Menagerie never modifies an animal in place. When you cross a tiger with a lion, you still have a tiger and a lion afterward. That makes your code easier to reason about, and you never have to worry about an animal changing behind your back.
+  </li>
+  <li><strong>Mistakes fail loudly.</strong>
+    If you try to cross an eagle with a goldfish, Menagerie raises a clear <code>NoSuchHybridError</code> instead of quietly returning nonsense. Every error inherits from <code>MenagerieError</code>, so you can catch them all in one place.
+  </li>
+  <li><strong>It is a gentle way to learn operator overloading.</strong>
+    Menagerie is built on the same Python features that NumPy and Pandas use, which makes it a friendly demonstration of how a library can make objects behave like numbers.
+  </li>
+</ul>
+
+<p>If you are looking for a serious scientific computing tool, you want NumPy. If you are looking for a way to find out what a dog divided by two looks like, you want Menagerie.</p>
+
+<!-- ============ GETTING STARTED ============ -->
+<h2 class="section" id="menagerie-getting-started">Menagerie: Getting Started</h2>
+
+<p>Menagerie is a Python library for doing math with animals. It gives you an <code>Animal</code> object that you can add, subtract, divide, and raise to powers, just like a number. The result is always another <code>Animal</code>.</p>
+
+<h3 id="installation">Installation</h3>
+<p>Menagerie works with Python 3.9 and later. Install it with pip:</p>
+<pre data-lang="shell"><code>pip install menagerie</code></pre>
+<p>To check that it installed correctly, print the version:</p>
+<pre data-lang="shell"><code>python -c "import menagerie; print(menagerie.__version__)"</code></pre>
+
+<h3 id="importing-menagerie">Importing Menagerie</h3>
+<p>By convention, Menagerie is imported under the alias <code>mg</code>:</p>
+<pre><code><span class="p">&gt;&gt;&gt; </span>import menagerie as mg</code></pre>
+<p>The rest of this guide uses <code>mg</code> and assumes you have run this line.</p>
+
+<h3 id="quickstart">Quickstart</h3>
+<p>Create two animals and put them together:</p>
+<pre><code><span class="p">&gt;&gt;&gt; </span>import menagerie as mg
+<span class="p">&gt;&gt;&gt; </span>eagle = mg.Animal("eagle")
+<span class="p">&gt;&gt;&gt; </span>lion = mg.Animal("lion")
+<span class="p">&gt;&gt;&gt; </span>eagle + lion
+Animal('griffin')</code></pre>
+<p>Every animal has a name, and <code>print()</code> shows it:</p>
+<pre><code><span class="p">&gt;&gt;&gt; </span>griffin = eagle + lion
+<span class="p">&gt;&gt;&gt; </span>griffin.name
+'griffin'
+<span class="p">&gt;&gt;&gt; </span>print(griffin)
+griffin</code></pre>
+<p>That is most of the library. The sections below cover each operator in more detail.</p>
+
+<h3 id="what-kind-of-data-does-menagerie-handle">What kind of data does Menagerie handle?</h3>
+<p>Menagerie has one core object, the <code>Animal</code>. You create one by passing a name:</p>
+<pre><code><span class="p">&gt;&gt;&gt; </span>cat = mg.Animal("cat")
+<span class="p">&gt;&gt;&gt; </span>cat
+Animal('cat')</code></pre>
+<p>Names are case-insensitive and leading or trailing whitespace is ignored:</p>
+<pre><code><span class="p">&gt;&gt;&gt; </span>mg.Animal(" Cat ") == mg.Animal("cat")
+True</code></pre>
+<p>You can combine <code>Animal</code> objects with the operators <code>+</code>, <code>-</code>, <code>/</code>, and <code>**</code>. Each operator returns a new <code>Animal</code>, so you can chain operations together. Your original animals are never changed.</p>
+<pre><code><span class="p">&gt;&gt;&gt; </span>cat.name
+'cat'
+<span class="p">&gt;&gt;&gt; </span>cat - cat
+Animal("Schrödinger's box (contents unknown)")
+<span class="p">&gt;&gt;&gt; </span>cat.name<span class="c">   # still a cat</span>
+'cat'</code></pre>
+
+<h4 id="breeding-animals-with">Breeding animals with <code>+</code></h4>
+<p>Adding two animals produces the hybrid you would get if you crossed them.</p>
+<pre><code><span class="p">&gt;&gt;&gt; </span>tiger = mg.Animal("tiger")
+<span class="p">&gt;&gt;&gt; </span>lion = mg.Animal("lion")
+<span class="p">&gt;&gt;&gt; </span>tiger + lion
+Animal('liger')</code></pre>
+<p>Addition is commutative, so the order does not matter:</p>
+<pre><code><span class="p">&gt;&gt;&gt; </span>lion + tiger
+Animal('liger')
+<span class="p">&gt;&gt;&gt; </span>(tiger + lion) == (lion + tiger)
+True</code></pre>
+<p>Some hybrids need a little imagination. Menagerie returns the scientifically accurate version of an animal when there is one:</p>
+<pre><code><span class="p">&gt;&gt;&gt; </span>horse = mg.Animal("horse")
+<span class="p">&gt;&gt;&gt; </span>narwhal = mg.Animal("narwhal")
+<span class="p">&gt;&gt;&gt; </span>horse + narwhal
+Animal('unicorn (the "scientifically accurate" version)')</code></pre>
+<p>Here are a few more crosses to try:</p>
+<table>
+  <thead><tr><th>Expression</th><th>Result</th></tr></thead>
+  <tbody>
+    <tr><td><code>eagle + lion</code></td><td>griffin</td></tr>
+    <tr><td><code>tiger + lion</code></td><td>liger</td></tr>
+    <tr><td><code>horse + narwhal</code></td><td>unicorn (the "scientifically accurate" version)</td></tr>
+    <tr><td><code>human + horse</code></td><td>centaur</td></tr>
+    <tr><td><code>zebra + horse</code></td><td>zorse</td></tr>
+  </tbody>
+</table>
+<p>If Menagerie does not know a hybrid, it raises a <code>NoSuchHybridError</code>.</p>
+
+<h4 id="subtracting-animals-with--">Subtracting animals with <code>-</code></h4>
+<p>Subtracting an animal from itself gives you a famous answer:</p>
+<pre><code><span class="p">&gt;&gt;&gt; </span>cat - cat
+Animal("Schrödinger's box (contents unknown)")</code></pre>
+<p>Menagerie cannot tell you what is inside the box until you open it. Opening it is outside the scope of this library.</p>
+
+<h4 id="dividing-animals-with">Dividing animals with <code>/</code></h4>
+<p>Dividing an animal by itself tells you how many of it you have:</p>
+<pre><code><span class="p">&gt;&gt;&gt; </span>dog = mg.Animal("dog")
+<span class="p">&gt;&gt;&gt; </span>dog / dog
+Animal('1 good boy')</code></pre>
+<p>You can also divide an animal by a plain number:</p>
+<pre><code><span class="p">&gt;&gt;&gt; </span>dog / 2
+Animal('two half-dogs, both confused')</code></pre>
+<div class="note"><strong>Note:</strong> Dividing by zero is not supported. See <a href="#errors-and-exceptions">Errors and exceptions</a>.</div>
+
+<h4 id="raising-animals-to-a-power-with">Raising animals to a power with <code>**</code></h4>
+<p>Use the <code>**</code> operator to raise an animal to a power. Python's <code>^</code> is the bitwise XOR operator, so Menagerie uses <code>**</code> as ordinary Python does.</p>
+<pre><code><span class="p">&gt;&gt;&gt; </span>fish = mg.Animal("fish")
+<span class="p">&gt;&gt;&gt; </span>fish ** 2
+Animal('a school of fish')</code></pre>
+<p>Raise it higher, and things get nested:</p>
+<pre><code><span class="p">&gt;&gt;&gt; </span>fish ** 3
+Animal('fishception')
+<span class="p">&gt;&gt;&gt; </span>fish ** 3 == mg.Animal("a fish inside a fish inside a fish")
+True</code></pre>
+<p><code>fishception</code> and <code>a fish inside a fish inside a fish</code> are aliases for the same animal.</p>
+
+<h3 id="errors-and-exceptions">Errors and exceptions</h3>
+<p>Menagerie raises its own exceptions so you can catch them easily. All of them inherit from <code>menagerie.MenagerieError</code>.</p>
+<table>
+  <thead><tr><th>Exception</th><th>Raised when</th></tr></thead>
+  <tbody>
+    <tr><td><code>NoSuchHybridError</code></td><td>You combine two animals that have no hybrid</td></tr>
+    <tr><td><code>DivisionByZooError</code></td><td>You divide an animal by zero</td></tr>
+    <tr><td><code>UnknownAnimalError</code></td><td>You create an Animal that isn't recognized</td></tr>
+  </tbody>
+</table>
+<pre><code><span class="p">&gt;&gt;&gt; </span>mg.Animal("eagle") + mg.Animal("goldfish")
+Traceback (most recent call last):
+  ...
+menagerie.NoSuchHybridError: no known hybrid for 'eagle' + 'goldfish'</code></pre>
+<p>To handle an error, catch it as you would any other exception:</p>
+<pre><code><span class="p">&gt;&gt;&gt; </span>try:
+<span class="p">... </span>    mg.Animal("dog") / 0
+<span class="p">... </span>except mg.DivisionByZooError:
+<span class="p">... </span>    print("Please do not divide dogs by zero.")
+Please do not divide dogs by zero.</code></pre>
+
+<h3 id="quick-reference">Quick reference</h3>
+<table>
+  <thead><tr><th>Operation</th><th>Python</th><th>Result</th></tr></thead>
+  <tbody>
+    <tr><td>Breed</td><td><code>Eagle + lion</code></td><td>griffon</td></tr>
+    <tr><td>Breed</td><td><code>Tiger + lion</code></td><td>liger</td></tr>
+    <tr><td>BreedResult</td><td><code>Horse + narwhal</code></td><td>unicorn</td></tr>
+    <tr><td>Subtract</td><td><code>Cat - cat</code></td><td>Schrodinger's box</td></tr>
+    <tr><td>Divide</td><td><code>Dog / dog</code></td><td>1 good boy</td></tr>
+    <tr><td>Raise to power</td><td><code>Fish ** 2</code></td><td>A school of fish</td></tr>
+  </tbody>
+</table>
+
+<h3 id="where-to-go-next">Where to go next</h3>
+<ul class="next">
+  <li><strong>API reference:</strong> every class, operator, and exception, with full signatures.</li>
+  <li><strong>User guide:</strong> chaining operations, aliases, and building your own hybrids.</li>
+  <li><strong>Contributing:</strong> how to teach Menagerie a new animal.</li>
+</ul>
+<p>If you find a hybrid that is missing, please open an issue. We take our crossbreeding seriously.</p>
+
+<!-- ============ TUTORIAL ============ -->
+<h2 class="section" id="mini-tutorial-build-a-mythical-zoo">Mini tutorial: Build a mythical zoo</h2>
+
+<p>In this tutorial you will use everything from this guide to build a small zoo of mythical creatures. It takes about five minutes. Every code block builds on the one before it, so run them in order in a Python session or a new script.</p>
+
+<div class="step"><span class="num">1</span><h3 id="step-1-stock-the-zoo">Step 1: Stock the zoo</h3></div>
+<p>Start by importing Menagerie and creating the animals your zoo will begin with:</p>
+<pre data-lang="python"><code><span class="p">&gt;&gt;&gt; </span>import menagerie as mg
+<span class="p">&gt;&gt;&gt; </span>horse = mg.Animal("horse")
+<span class="p">&gt;&gt;&gt; </span>bird = mg.Animal("bird")
+<span class="p">&gt;&gt;&gt; </span>human = mg.Animal("human")
+<span class="p">&gt;&gt;&gt; </span>fish = mg.Animal("fish")</code></pre>
+
+<div class="step"><span class="num">2</span><h3 id="step-2-breed-your-first-creatures">Step 2: Breed your first creatures</h3></div>
+<p>Use <code>+</code> to cross your starting animals. Each cross gives you a new animal:</p>
+<pre data-lang="python"><code><span class="p">&gt;&gt;&gt; </span>pegasus = horse + bird
+<span class="p">&gt;&gt;&gt; </span>centaur = human + horse
+<span class="p">&gt;&gt;&gt; </span>mermaid = human + fish
+<span class="p">&gt;&gt;&gt; </span>pegasus
+Animal('pegasus')
+<span class="p">&gt;&gt;&gt; </span>centaur
+Animal('centaur')
+<span class="p">&gt;&gt;&gt; </span>mermaid
+Animal('mermaid')</code></pre>
+<p>Notice that <code>horse</code>, <code>bird</code>, <code>human</code>, and <code>fish</code> are all still there. Your starting animals were not used up.</p>
+
+<div class="step"><span class="num">3</span><h3 id="step-3-collect-the-zoo-in-a-list">Step 3: Collect the zoo in a list</h3></div>
+<p>Because every result is an ordinary Python object, you can put them in a list, loop over them, and use them like any other value:</p>
+<pre data-lang="python"><code><span class="p">&gt;&gt;&gt; </span>zoo = [pegasus, centaur, mermaid]
+<span class="p">&gt;&gt;&gt; </span>for animal in zoo:
+<span class="p">... </span>    print(animal)
+pegasus
+centaur
+mermaid</code></pre>
+
+<div class="step"><span class="num">4</span><h3 id="step-4-handle-a-failed-cross">Step 4: Handle a failed cross</h3></div>
+<p>Not every pair of animals can be crossed. Try one that Menagerie does not know, and catch the error so your program keeps running:</p>
+<pre data-lang="python"><code><span class="p">&gt;&gt;&gt; </span>eagle = mg.Animal("eagle")
+<span class="p">&gt;&gt;&gt; </span>goldfish = mg.Animal("goldfish")
+<span class="p">&gt;&gt;&gt; </span>try:
+<span class="p">... </span>    eagle + goldfish
+<span class="p">... </span>except mg.NoSuchHybridError:
+<span class="p">... </span>    print("That one is not in the zoo.")
+That one is not in the zoo.</code></pre>
+<p>This is a good habit to build. Whenever the pair comes from user input or a loop, catching <code>NoSuchHybridError</code> keeps one bad cross from stopping everything else.</p>
+
+<div class="step"><span class="num">5</span><h3 id="step-5-experiment-with-the-other-operators">Step 5: Experiment with the other operators</h3></div>
+<p>Finally, try the silly operators on the animals you created in Step 1:</p>
+<pre data-lang="python"><code><span class="p">&gt;&gt;&gt; </span>fish ** 2
+Animal('a school of fish')
+<span class="p">&gt;&gt;&gt; </span>fish ** 3
+Animal('fishception')
+<span class="p">&gt;&gt;&gt; </span>dog = mg.Animal("dog")
+<span class="p">&gt;&gt;&gt; </span>dog / 2
+Animal('two half-dogs, both confused')</code></pre>
+<p>Because the results are <code>Animal</code> objects too, you can add the school of fish to your zoo like any other creature. Look back at the sections above if you want to see why each result comes out the way it does.</p>
+
+<div class="summary">
+  <h3 id="what-you-learned">What you learned</h3>
+  <p>In five steps you created animals, bred hybrids with <code>+</code>, stored them in a list, handled an error with <code>try</code> and <code>except</code>, and tried the other operators. These are the same skills you will use for everything else in Menagerie, and the same pattern (create, combine, check, repeat) carries over to bigger projects.</p>
+  <p>From here, head to the <strong>User guide</strong> to learn about aliases and how to teach Menagerie a hybrid of your own.</p>
+</div>
+
+<footer>
+  Menagerie Documentation &middot; English 355, Writing Project #3, Genre Production &middot; November 28, 2026
+</footer>
+
+</div>
+</main>
+</div>
+</body>
+</html>

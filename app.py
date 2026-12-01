@@ -2,15 +2,15 @@ import inspect
 
 from flask import Flask, jsonify, redirect, render_template, request, url_for
 
-import api
+import animal_math
 
 app = Flask(__name__)
 
-# Every public function defined in api.py, by name
+# Every public function defined in animal_math.py, by name
 FUNCTIONS = {
     name: func
-    for name, func in inspect.getmembers(api, inspect.isfunction)
-    if func.__module__ == api.__name__ and not name.startswith("_")
+    for name, func in inspect.getmembers(animal_math, inspect.isfunction)
+    if func.__module__ == animal_math.__name__ and not name.startswith("_")
 }
 
 
@@ -25,7 +25,7 @@ def index():
 
 @app.route("/docs")
 def docs():
-    return redirect(url_for("static", filename="docs.html"))
+    return redirect(url_for("static", filename="menagerie_docs.html"))
 
 
 @app.route("/api/<name>")
